@@ -1,0 +1,98 @@
+---
+/** Terms of use template, driven by frontmatter. Have it reviewed before going live. */
+import { siteConfig } from '../../site.config.ts';
+import { type App, appPaths, isoDate } from '../lib/content.ts';
+import { SDKS, isKnownSdk } from '../lib/sdks.ts';
+
+interface Props {
+  app: App;
+}
+
+const { app } = Astro.props;
+const d = app.data;
+const hasAds = d.data_collected.filter(isKnownSdk).some((key) => SDKS[key].ads);
+const email = d.contact_email;
+---
+
+<h1>{d.name} terms of use</h1>
+<p class="muted">Last updated: <time datetime={isoDate(d.updated_at)}>{isoDate(d.updated_at)}</time></p>
+
+<p>
+  These terms apply to the {d.name} Android app ("the app") published by {siteConfig.legalName} ("{siteConfig.brand}", "we", "us"). By installing or using the app you agree
+  to them. If you do not agree, please uninstall the app.
+</p>
+
+<h2>Using the app</h2>
+<p>
+  We give you a personal, non-exclusive, non-transferable licence to use the app on devices you own or control, free of charge. You may not copy, modify, resell,
+  reverse engineer or redistribute the app except where the law allows it.
+</p>
+
+<h2>Your content</h2>
+<p>
+  Files and entries you work with in the app stay yours. The app processes them on your phone; we do not receive them. You are responsible for having the right to use
+  the content you process and for keeping your own backups.
+</p>
+
+<h2>Acceptable use</h2>
+<p>Do not use the app to break the law, to infringe anyone's rights, or to interfere with the app or the services it relies on.</p>
+
+{
+  hasAds && (
+    <>
+      <h2>Ads</h2>
+      <p>
+        The app is free and supported by ads served by Google AdMob. Ads are provided by third parties; we do not endorse the products advertised and are not responsible
+        for third-party websites you open from an ad. Do not click ads deliberately to generate revenue. How ads use data is explained in the{' '}
+        <a href={appPaths(app.id).privacy}>privacy policy</a>.
+      </p>
+    </>
+  )
+}
+
+<h2>Third-party services</h2>
+<p>
+  The app is distributed through Google Play and uses Google services described in the <a href={appPaths(app.id).privacy}>privacy policy</a>. Their own terms apply to
+  your use of them.
+</p>
+
+{
+  d.terms_notes.length > 0 && (
+    <>
+      <h2>About this app</h2>
+      <ul>
+        {d.terms_notes.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+<h2>No warranty</h2>
+<p>
+  The app is provided "as is" and "as available". We work to keep it reliable, but we do not promise that it will be error-free, uninterrupted, or suitable for a
+  particular purpose.
+</p>
+
+<h2>Limitation of liability</h2>
+<p>
+  To the extent the law allows, we are not liable for indirect or consequential loss, or for loss of data, arising from your use of the app. Because the app is free,
+  our total liability to you is limited to INR 1,000. Nothing in these terms limits rights you have as a consumer that cannot be limited by contract, including under
+  India's Consumer Protection Act, 2019 or the consumer laws of your country.
+</p>
+
+<h2>Updates and ending these terms</h2>
+<p>
+  We may update the app or these terms. We will change the date above and, for significant changes, tell you in the app. You can stop using the app at any time by
+  uninstalling it. We may stop offering the app.
+</p>
+
+<h2>Governing law</h2>
+<p>
+  These terms are governed by the laws of {siteConfig.country}. Courts in {siteConfig.jurisdictionCity}, {siteConfig.country} have jurisdiction, without affecting your
+  right as a consumer to bring a claim in the courts where you live.
+</p>
+
+<h2>Contact</h2>
+<p><a href={`mailto:${email}?subject=${encodeURIComponent(`${d.name} terms`)}`}>{email}</a></p>

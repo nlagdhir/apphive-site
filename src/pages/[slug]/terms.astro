@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppLinks from '../../components/AppLinks.astro';
+import TermsOfUse from '../../components/TermsOfUse.astro';
+import { type App, appPaths, getApps, getLegalOverride } from '../../lib/content.ts';
+
+export async function getStaticPaths() {
+  const apps = await getApps();
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+// src/content/legal/<slug>/terms.md replaces the template when present.
+const Override = getLegalOverride(app.id, 'terms')?.Content;
+---
+
+<Base title={`${app.data.name} terms of use`} description={`Terms of use for the ${app.data.name} Android app.`} path={appPaths(app.id).terms} noindex={app.data.draft}>
+  <AppLinks app={app} />
+  <article class="prose">
+    {Override ? <Override /> : <TermsOfUse app={app} />}
+  </article>
+</Base>

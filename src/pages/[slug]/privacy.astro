@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppLinks from '../../components/AppLinks.astro';
+import PrivacyPolicy from '../../components/PrivacyPolicy.astro';
+import { type App, appPaths, getApps, getLegalOverride } from '../../lib/content.ts';
+
+export async function getStaticPaths() {
+  const apps = await getApps();
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+// src/content/legal/<slug>/privacy.md replaces the template when present.
+const Override = getLegalOverride(app.id, 'privacy')?.Content;
+---
+
+<Base
+  title={`${app.data.name} privacy policy`}
+  description={`How ${app.data.name} handles your data: what stays on your phone, what the Google SDKs collect, and your rights under the DPDP Act and GDPR.`}
+  path={appPaths(app.id).privacy}
+  noindex={app.data.draft}
+>
+  <AppLinks app={app} />
+  <article class="prose">
+    {Override ? <Override /> : <PrivacyPolicy app={app} />}
+  </article>
+</Base>

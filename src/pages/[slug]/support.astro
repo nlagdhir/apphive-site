@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import AppLinks from '../../components/AppLinks.astro';
+import { type App, appPaths, getApps } from '../../lib/content.ts';
+
+export async function getStaticPaths() {
+  const apps = await getApps();
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+const d = app.data;
+const hasConsent = d.data_collected.includes('google-ump');
+const subject = encodeURIComponent(`${d.name} support`);
+const body = encodeURIComponent('What happened:\n\nPhone model:\nAndroid version:\nApp version (Settings > About):\n');
+---
+
+<Base title={`${d.name} support`} description={`Get help with ${d.name}: contact, common questions and how to manage your data.`} path={appPaths(app.id).support} noindex={d.draft}>
+  <AppLinks app={app} />
+  <h1>{d.name} support</h1>
+  <p>
+    Email <a href={`mailto:${d.contact_email}?subject=${subject}&body=${body}`}>{d.contact_email}</a>. We usually reply within two working days. Please include
+    your phone model, Android version and the app version (Settings → About).
+  </p>
+  <p>Found a bug or have an idea? You can also leave a review on <a href={d.play_url} rel="noopener">Google Play</a>; we read every one.</p>
+
+  {
+    d.faq.length > 0 && (
+      <>
+        <h2>Common questions</h2>
+        {d.faq.map((item) => (
+          <details>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
+        ))}
+      </>
+    )
+  }
+
+  <h2>Your data</h2>
+  <ul>
+    <li>Your data is stored only on your phone. Uninstalling the app, or Android Settings → Apps → {d.name} → Storage → Clear storage, deletes it.</li>
+    {hasConsent && <li>To change ad or analytics consent, open Settings → Privacy options in the app.</li>}
+    <li>To ask what data Google holds for your installation, or to have it deleted, email us. Details are in the <a href={appPaths(app.id).privacy}>privacy policy</a>.</li>
+  </ul>
+</Base>

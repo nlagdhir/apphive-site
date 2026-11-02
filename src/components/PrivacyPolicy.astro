@@ -1,0 +1,211 @@
+---
+/**
+ * Privacy policy template. Everything app-specific comes from frontmatter:
+ * data_collected (SDK keys from src/lib/sdks.ts), on_device, permissions,
+ * contact_email and updated_at. Written for Google Play's User Data policy,
+ * India's DPDP Act 2023 and the GDPR. Have it reviewed before going live.
+ */
+import { siteConfig } from '../../site.config.ts';
+import { type App, isoDate } from '../lib/content.ts';
+import { SDKS, isKnownSdk } from '../lib/sdks.ts';
+
+interface Props {
+  app: App;
+}
+
+const { app } = Astro.props;
+const d = app.data;
+const sdks = d.data_collected.filter(isKnownSdk).map((key) => SDKS[key]);
+const hasAds = sdks.some((s) => s.ads);
+const hasAnalytics = d.data_collected.includes('firebase-analytics');
+const hasConsent = d.data_collected.includes('google-ump');
+const consentFor = [hasAds && 'personalised ads', hasAnalytics && 'analytics'].filter(Boolean).join(' and ');
+const kinds = [hasAds && 'ads', hasConsent && 'consent', hasAnalytics && 'analytics', d.data_collected.includes('firebase-crashlytics') && 'crash reporting'].filter(Boolean);
+const sendsData = sdks.length > 0;
+const email = d.contact_email;
+---
+
+<h1>{d.name} privacy policy</h1>
+<p class="muted">Last updated: <time datetime={isoDate(d.updated_at)}>{isoDate(d.updated_at)}</time></p>
+
+<h2>Summary</h2>
+<ul>
+  <li>{d.name} works offline. Your files and entries are processed and stored on your phone and are never uploaded to us.</li>
+  <li>We do not ask for your name, email address, phone number or any account.</li>
+  {
+    sendsData ? (
+      <li>
+        The only data that leaves your phone is collected by the Google SDKs listed below
+        {kinds.length > 0 && ` (${kinds.slice(0, -1).join(', ')}${kinds.length > 1 ? ' and ' : ''}${kinds[kinds.length - 1]})`}: device identifiers, technical
+        information and usage events.
+      </li>
+    ) : (
+      <li>No data leaves your phone.</li>
+    )
+  }
+  <li>We do not sell your personal data.</li>
+</ul>
+
+<h2>Who is responsible</h2>
+<p>
+  {d.name} is published by {siteConfig.legalName} ("{siteConfig.brand}", "we", "us"), based in {siteConfig.country}. We are the data controller under
+  the GDPR and the Data Fiduciary under India's Digital Personal Data Protection Act, 2023 (DPDP Act). Contact: <a href={`mailto:${email}`}>{email}</a>.
+</p>
+
+<h2>Data that stays on your phone</h2>
+{
+  d.on_device.length > 0 ? (
+    <ul>
+      {d.on_device.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  ) : (
+    <p>Everything you create in the app stays on your phone.</p>
+  )
+}
+<p>We cannot see, access or recover this data. Uninstalling the app or clearing its storage in Android settings deletes it.</p>
+
+{
+  sendsData && (
+    <>
+      <h2>Data that leaves your phone</h2>
+      <p>The app includes these third-party services. Each one sends the data described to Google, which processes it under its own terms.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Data</th>
+              <th scope="col">Purpose</th>
+              <th scope="col">Retention</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sdks.map((s) => (
+              <tr>
+                <th scope="row">
+                  {s.name}
+                  <br />
+                  <a href={s.policyUrl} rel="noopener">
+                    {s.provider} privacy information
+                  </a>
+                </th>
+                <td>{s.data}</td>
+                <td>{s.purpose}</td>
+                <td>{s.retention}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>Data in transit is encrypted (HTTPS). Google may process it on servers outside your country, including in the United States, under safeguards such as the EU Standard Contractual Clauses.</p>
+    </>
+  )
+}
+
+{
+  hasAds && (
+    <>
+      <h2>Ads</h2>
+      <p>
+        {d.name} is free because it shows ads from Google AdMob. Ads are never shown on top of the controls you are using. If you do not consent to personalised ads, you
+        still see ads, but they are not personalised. You can reset or delete your advertising ID in Android settings (Settings → Privacy → Ads, or Google → Ads on some
+        phones).
+      </p>
+    </>
+  )
+}
+
+{
+  hasConsent && (
+    <>
+      <h2>Your consent and Privacy options</h2>
+      <p>
+        If you are in the European Economic Area, the United Kingdom or Switzerland, the app asks for your consent on first launch, using Google's consent form, before
+        {consentFor ? ` ${consentFor}` : ' collecting optional data'}.
+      </p>
+      <p>
+        You can review or change your choice at any time in the app: open <strong>Settings → Privacy options</strong>.
+      </p>
+    </>
+  )
+}
+
+{
+  d.permissions.length > 0 && (
+    <>
+      <h2>Permissions</h2>
+      <ul>
+        {d.permissions.map((p) => (
+          <li>
+            <strong>{p.name}:</strong> {p.reason}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+<h2>Why we process data (legal basis)</h2>
+{
+  sendsData ? (
+    <>
+      <p>Under the GDPR (EEA, UK and Switzerland):</p>
+      <ul>
+        {sdks.map((s) => (
+          <li>
+            <strong>{s.name}:</strong> {s.gdprBasis}
+          </li>
+        ))}
+      </ul>
+      <p>
+        Under the DPDP Act (India), we process this data on the basis of your consent, which you give by choosing to use the app after reading this notice and, where shown,
+        through the consent form. You can withdraw consent at any time as described below; withdrawal does not affect processing that happened before it.
+      </p>
+    </>
+  ) : (
+    <p>We do not collect personal data, so no legal basis is needed.</p>
+  )
+}
+
+<h2>Your rights</h2>
+<p>Wherever you live, you can ask us to:</p>
+<ul>
+  <li>tell you what personal data we hold about you and how we use it;</li>
+  <li>correct or delete it;</li>
+  <li>withdraw consent ({hasConsent ? 'in the app via Settings → Privacy options, or ' : ''}by emailing us), or stop all collection by uninstalling the app.</li>
+</ul>
+<p>
+  <strong>In India (DPDP Act):</strong> you also have the right to grievance redressal from us, and to nominate another person to exercise your rights if you die or
+  become incapable. If you are not satisfied with our reply, you can complain to the Data Protection Board of India.
+</p>
+<p>
+  <strong>In the EEA, UK and Switzerland (GDPR):</strong> you also have the rights to restrict or object to processing, to data portability, and to lodge a complaint with your
+  local data protection authority.
+</p>
+<p>
+  Because we do not know who you are, we may ask for an identifier shown in the app (you can find it in the app's Settings screen) so we can find and delete
+  the data Google holds for your installation. We reply within 30 days.
+</p>
+
+<h2>Children</h2>
+<p>
+  {d.name} is not directed at children, and we do not knowingly collect personal data from children. Under the DPDP Act a child is anyone under 18; if you are under 18,
+  use the app only with the consent of a parent or guardian. If you believe a child's data has been collected, contact us and we will help delete it.
+</p>
+
+<h2>Security</h2>
+<p>
+  Your files never leave your phone. Data sent by the SDKs above is encrypted in transit. We have no servers of our own that store your data. If a breach affecting your
+  personal data ever occurs, we will notify you and the authorities as the law requires.
+</p>
+
+<h2>Changes to this policy</h2>
+<p>We update this page when the app changes how it handles data and change the date at the top. Significant changes are also announced in the app.</p>
+
+<h2>Contact and grievances</h2>
+<p>
+  Questions, requests and grievances about privacy: <a href={`mailto:${email}?subject=${encodeURIComponent(`${d.name} privacy`)}`}>{email}</a>. Please include the app
+  name. This contact also acts as our grievance officer under the DPDP Act.
+</p>

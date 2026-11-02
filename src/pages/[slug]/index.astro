@@ -1,0 +1,13 @@
+---
+import AppLanding from '../../components/AppLanding.astro';
+import { type App, getApps } from '../../lib/content.ts';
+
+export async function getStaticPaths() {
+  const apps = await getApps();
+  return apps.map((app) => ({ params: { slug: app.id }, props: { app } }));
+}
+
+const { app } = Astro.props as { app: App };
+---
+
+<AppLanding app={app} lang="en" />
