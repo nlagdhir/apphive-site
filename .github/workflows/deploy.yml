@@ -1,0 +1,53 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # The AppHive dashboard deploy job commits content to main (which triggers
+  # the push event); this also allows a manual or API-triggered rebuild.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: production
+      # Strict mode fails the build while site.config.ts or any published app
+      # still has placeholders. Set the repository variable SITE_STRICT=0 to
+      # deploy anyway (for example before the domain is decided).
+      STRICT: ${{ vars.SITE_STRICT || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Use npm 11 (npm 10 trips over vitest's optional peers on fresh installs)
+        run: npm install -g npm@11.6.2
+      - run: npm ci --include=dev
+      - run: npm test
+      - run: npm run check
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
