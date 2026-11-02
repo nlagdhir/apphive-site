@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import { siteConfig } from '../../site.config.ts';
+import { type Locale, ogLocale, t } from '../lib/i18n.ts';
+import { absoluteUrl, jsonLdScript } from '../lib/seo.ts';
+import { showDrafts } from '../lib/content.ts';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Site-relative path of this page, used for the canonical URL. */
+  path: string;
+  lang?: Locale;
+  /** hreflang alternates, including this page. */
+  alternates?: { lang: Locale; path: string }[];
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: unknown[];
+  /** Draft content: keep it out of search engines even on preview deploys. */
+  noindex?: boolean;
+}
+
+const { title, description, path, lang = 'en', alternates = [], ogImage, ogType = 'website', jsonLd = [], noindex = false } = Astro.props;
+const canonical = absoluteUrl(path);
+const fullTitle = title === siteConfig.brand ? title : `${title} | ${siteConfig.brand}`;
+const image = ogImage ? absoluteUrl(ogImage) : undefined;
+const year = new Date().getFullYear();
+const robots = noindex || showDrafts ? 'noindex, nofollow' : 'index, follow';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={absoluteUrl(alt.path)} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates.find((a) => a.lang === 'en')?.path ?? path)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:site_name" content={siteConfig.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {image && <meta property="og:image" content={image} />}
+    <meta name="twitter:card" content="summary" />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">{siteConfig.brand}</a>
+        <nav aria-label="Site">
+          <a href="/#apps">{t(lang, 'apps')}</a>
+          <a href="/blog/">{t(lang, 'blog')}</a>
+          <a href={`mailto:${siteConfig.contactEmail}`}>{t(lang, 'contact')}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <slot name="footer" />
+        <p>&copy; {year} {siteConfig.brand}. <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

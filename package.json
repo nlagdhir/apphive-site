@@ -1,0 +1,29 @@
+{
+  "name": "apphive-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:preview": "SHOW_DRAFTS=1 astro build",
+    "preview": "astro preview",
+    "validate": "tsx scripts/validate-content.ts",
+    "check": "astro check && npm run validate",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "7.4.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.11",
+    "@types/node": "22.20.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5",
+    "yaml": "2.9.1"
+  }
+}

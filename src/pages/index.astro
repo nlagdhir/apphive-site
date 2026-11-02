@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import { siteConfig } from '../../site.config.ts';
+import { appPaths, getApps, getPosts } from '../lib/content.ts';
+import { organizationJsonLd } from '../lib/seo.ts';
+
+const apps = await getApps();
+const posts = (await getPosts()).slice(0, 5);
+const description = `Small, offline-first Android apps by ${siteConfig.brand}. Your files stay on your phone.`;
+---
+
+<Base title={siteConfig.brand} description={description} path="/" jsonLd={[organizationJsonLd()]}>
+  <h1>{siteConfig.brand}</h1>
+  <p>{description}</p>
+
+  <h2 id="apps">Apps</h2>
+  {
+    apps.length === 0 ? (
+      <p class="muted">No apps are published yet.</p>
+    ) : (
+      <ul class="cards">
+        {apps.map((app) => {
+          const paths = appPaths(app.id);
+          return (
+            <li class="card">
+              <img src={app.data.icon} alt="" width="56" height="56" />
+              <div>
+                <h3>
+                  <a href={paths.home}>{app.data.name}</a> {app.data.draft && <span class="badge">Draft</span>}
+                </h3>
+                <p>{app.data.tagline}</p>
+                <ul class="app-links">
+                  <li>
+                    <a href={app.data.play_url} rel="noopener">Google Play</a>
+                  </li>
+                  <li>
+                    <a href={paths.privacy}>Privacy</a>
+                  </li>
+                  <li>
+                    <a href={paths.terms}>Terms</a>
+                  </li>
+                  <li>
+                    <a href={paths.support}>Support</a>
+                  </li>
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+
+  {
+    posts.length > 0 && (
+      <>
+        <h2>Guides</h2>
+        <ul>
+          {posts.map((post) => (
+            <li>
+              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>

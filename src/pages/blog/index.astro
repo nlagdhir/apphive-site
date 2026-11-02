@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, isoDate } from '../../lib/content.ts';
+
+const posts = await getPosts();
+---
+
+<Base title="Guides" description="Short how-to guides for everyday phone tasks." path="/blog/">
+  <h1>Guides</h1>
+  {
+    posts.length === 0 ? (
+      <p class="muted">No guides yet.</p>
+    ) : (
+      <ul class="cards">
+        {posts.map((post) => (
+          <li class="card">
+            <div>
+              <h3>
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a> {post.data.draft && <span class="badge">Draft</span>}
+              </h3>
+              <p>{post.data.description}</p>
+              <p class="muted">
+                <time datetime={isoDate(post.data.published_at)}>{isoDate(post.data.published_at)}</time>
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</Base>

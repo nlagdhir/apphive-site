@@ -1,0 +1,53 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { siteConfig } from '../../../site.config.ts';
+import { type Post, appPaths, getApps, getPosts, isoDate } from '../../lib/content.ts';
+import { absoluteUrl } from '../../lib/seo.ts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const { Content } = await render(post);
+const app = post.data.app ? (await getApps()).find((a) => a.id === post.data.app) : undefined;
+const path = `/blog/${post.id}/`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: isoDate(post.data.published_at),
+  dateModified: isoDate(post.data.updated_at ?? post.data.published_at),
+  inLanguage: post.data.locale,
+  mainEntityOfPage: absoluteUrl(path),
+  author: { '@type': 'Organization', name: siteConfig.brand, url: absoluteUrl('/') },
+};
+---
+
+<Base title={post.data.title} description={post.data.description} path={path} lang={post.data.locale} ogType="article" jsonLd={[jsonLd]} noindex={post.data.draft}>
+  <article class="prose">
+    {post.data.draft && <p class="badge">Draft, not published</p>}
+    <h1>{post.data.title}</h1>
+    <p class="muted"><time datetime={isoDate(post.data.published_at)}>{isoDate(post.data.published_at)}</time></p>
+    <Content />
+  </article>
+  {
+    app && (
+      <aside class="card">
+        <img src={app.data.icon} alt="" width="56" height="56" />
+        <div>
+          <h3>
+            <a href={appPaths(app.id).home}>{app.data.name}</a>
+          </h3>
+          <p>{app.data.tagline}</p>
+          <a href={app.data.play_url} rel="noopener">
+            Get it on Google Play
+          </a>
+        </div>
+      </aside>
+    )
+  }
+</Base>
