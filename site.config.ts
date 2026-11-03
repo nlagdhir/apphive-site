@@ -45,13 +45,13 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  brand: PLACEHOLDERS.brand, // PLACEHOLDER
-  domain: PLACEHOLDERS.domain, // PLACEHOLDER
+  brand: 'Nilesh Apps',
+  domain: 'apps.nlagdhir.in',
   publisherId: PLACEHOLDERS.publisherId, // PLACEHOLDER: AdMob > Settings > Account information
-  contactEmail: PLACEHOLDERS.contactEmail, // PLACEHOLDER
-  legalName: PLACEHOLDERS.legalName, // PLACEHOLDER
+  contactEmail: 'nlagdhir@gmail.com',
+  legalName: 'Nilesh Lagdhir',
   country: 'India',
-  jurisdictionCity: PLACEHOLDERS.jurisdictionCity, // PLACEHOLDER
+  jurisdictionCity: 'Ahmedabad, Gujarat',
   defaultLocale: 'en',
   supportedLocales: ['en', 'hi'],
   currency: 'INR',

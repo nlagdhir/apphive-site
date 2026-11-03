@@ -4,8 +4,8 @@ name: ImageLite
 tagline: Compress and resize photos offline
 summary: ImageLite makes JPEG, PNG and WebP photos smaller in seconds, one at a time or in a batch, without uploading anything.
 category: MultimediaApplication
-play_url: https://play.google.com/store/apps/details?id=com.yourbrand.imagelite # PLACEHOLDER until the brand is decided
-package_name: com.yourbrand.imagelite # PLACEHOLDER
+play_url: https://play.google.com/store/apps/details?id=com.nileshapps.imagelite
+package_name: com.nileshapps.imagelite
 icon: /apps/imagelite/icon.svg
 screenshots:
   - src: /apps/imagelite/screenshot-1.svg
@@ -53,7 +53,7 @@ permissions:
 terms_notes:
   - Compression and format conversion can reduce image quality. ImageLite never overwrites your originals; keep them until you have checked the results.
   - Check the size and format rules of any form or website you upload to; ImageLite cannot guarantee that a photo will be accepted.
-contact_email: support@example.com # PLACEHOLDER
+contact_email: nlagdhir@gmail.com
 updated_at: 2026-11-02
 draft: true
 i18n:

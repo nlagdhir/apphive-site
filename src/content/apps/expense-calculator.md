@@ -4,8 +4,8 @@ name: Expense Calculator
 tagline: Track spending and monthly budgets offline
 summary: Expense Calculator records what you spend by category, keeps you within a monthly budget, and exports everything to CSV. Your data never leaves your phone.
 category: FinanceApplication
-play_url: https://play.google.com/store/apps/details?id=com.yourbrand.expensecalculator # PLACEHOLDER until the brand is decided
-package_name: com.yourbrand.expensecalculator # PLACEHOLDER
+play_url: https://play.google.com/store/apps/details?id=com.nileshapps.expensecalculator
+package_name: com.nileshapps.expensecalculator
 icon: /apps/expense-calculator/icon.svg
 screenshots: []
 features:
@@ -42,7 +42,7 @@ permissions:
 terms_notes:
   - Expense Calculator is a record-keeping tool, not financial, tax or accounting advice. Check important figures yourself.
   - Your data is stored only on your phone. Export it regularly; we cannot recover data that is deleted or lost with your phone.
-contact_email: support@example.com # PLACEHOLDER
+contact_email: nlagdhir@gmail.com
 updated_at: 2026-11-02
 draft: true
 ---
