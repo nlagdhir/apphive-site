@@ -47,7 +47,7 @@ export interface SiteConfig {
 export const siteConfig: SiteConfig = {
   brand: 'Nilesh Apps',
   domain: 'apps.nlagdhir.in',
-  publisherId: PLACEHOLDERS.publisherId, // PLACEHOLDER: AdMob > Settings > Account information
+  publisherId: 'pub-7275486271424240',
   contactEmail: 'nlagdhir@gmail.com',
   legalName: 'Nilesh Lagdhir',
   country: 'India',
