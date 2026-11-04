@@ -92,10 +92,11 @@ describe('validateApp', () => {
 
 describe('validateSite', () => {
   it('warns about the placeholder publisher id, and errors only in strict mode', () => {
-    const loose = validateSite(siteConfig, PLACEHOLDERS, { strict: false });
+    const placeholder = { ...siteConfig, publisherId: PLACEHOLDERS.publisherId };
+    const loose = validateSite(placeholder, PLACEHOLDERS, { strict: false });
     expect(errors(loose)).toEqual([]);
     expect(loose.map((i) => i.message).join()).toMatch(/pub-XXXXXXXXXXXXXXXX/);
-    const strict = validateSite(siteConfig, PLACEHOLDERS, { strict: true });
+    const strict = validateSite(placeholder, PLACEHOLDERS, { strict: true });
     expect(errors(strict).join()).toMatch(/publisherId is the placeholder/);
   });
 
