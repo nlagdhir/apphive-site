@@ -15,10 +15,18 @@ interface Props {
 
 const { app } = Astro.props;
 const d = app.data;
-const sdks = d.data_collected.filter(isKnownSdk).map((key) => SDKS[key]);
+const inAppAnalytics = d.consent === 'in_app';
+const sdks = d.data_collected.filter(isKnownSdk).map((key) =>
+  // With consent: in_app the analytics consent is the app's own first-launch question, asked everywhere.
+  key === 'firebase-analytics' && inAppAnalytics
+    ? { ...SDKS[key], gdprBasis: 'Consent, asked in the app on first launch (everywhere, not only in the EEA and UK).' }
+    : SDKS[key],
+);
 const hasAds = sdks.some((s) => s.ads);
 const hasAnalytics = d.data_collected.includes('firebase-analytics');
 const hasConsent = d.data_collected.includes('google-ump');
+/** The app asks its own analytics question (first launch, Settings) instead of Google's form. */
+const inAppConsent = hasAnalytics && inAppAnalytics;
 const consentFor = [hasAds && 'personalised ads', hasAnalytics && 'analytics'].filter(Boolean).join(' and ');
 const kinds = [hasAds && 'ads', hasConsent && 'consent', hasAnalytics && 'analytics', d.data_collected.includes('firebase-crashlytics') && 'crash reporting'].filter(Boolean);
 const sendsData = sdks.length > 0;
@@ -133,6 +141,21 @@ const email = d.contact_email;
 }
 
 {
+  inAppConsent && (
+    <>
+      <h2>Your choice about usage statistics</h2>
+      <p>
+        On first launch the app asks everyone whether to share anonymous usage statistics. Nothing is sent to Google Analytics for Firebase unless you choose
+        <strong>Allow</strong>.
+      </p>
+      <p>
+        You can change your choice at any time in the app: open <strong>Settings</strong> and switch <strong>Anonymous usage statistics</strong> on or off.
+      </p>
+    </>
+  )
+}
+
+{
   d.permissions.length > 0 && (
     <>
       <h2>Permissions</h2>
@@ -160,8 +183,13 @@ const email = d.contact_email;
         ))}
       </ul>
       <p>
-        Under the DPDP Act (India), we process this data on the basis of your consent, which you give by choosing to use the app after reading this notice and, where shown,
-        through the consent form. You can withdraw consent at any time as described below; withdrawal does not affect processing that happened before it.
+        Under the DPDP Act (India), we process this data on the basis of your consent,{' '}
+        {
+          inAppConsent && !hasAds
+            ? 'which you give by choosing Allow when the app asks on first launch or later in Settings.'
+            : 'which you give by choosing to use the app after reading this notice and, where shown, through the consent form.'
+        }{' '}
+        You can withdraw consent at any time as described below; withdrawal does not affect processing that happened before it.
       </p>
     </>
   ) : (
@@ -174,7 +202,7 @@ const email = d.contact_email;
 <ul>
   <li>tell you what personal data we hold about you and how we use it;</li>
   <li>correct or delete it;</li>
-  <li>withdraw consent ({hasConsent ? 'in the app via Settings → Privacy options, or ' : ''}by emailing us), or stop all collection by uninstalling the app.</li>
+  <li>withdraw consent ({hasConsent ? 'in the app via Settings → Privacy options, or ' : inAppConsent ? 'in the app by switching off usage statistics in Settings, or ' : ''}by emailing us), or stop all collection by uninstalling the app.</li>
 </ul>
 <p>
   <strong>In India (DPDP Act):</strong> you also have the right to grievance redressal from us, and to nominate another person to exercise your rights if you die or
@@ -187,7 +215,12 @@ const email = d.contact_email;
 <p>
   {
     sendsData &&
+      !inAppConsent &&
       "Because we do not know who you are, we may ask for an identifier shown in the app (you can find it in the app's Settings screen) so we can find and delete the data Google holds for your installation. "
+  }
+  {
+    inAppConsent &&
+      "We do not know who you are, so we cannot link analytics data to you. Switching usage statistics off stops collection at once, and data already sent is deleted automatically after the retention period shown above. "
   }
   We reply within 30 days.
 </p>

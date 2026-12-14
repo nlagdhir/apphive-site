@@ -77,7 +77,8 @@ src/lib/sdks.ts                     what each SDK collects (drives the privacy p
 | `features` | yes | List of `{ title, description }` |
 | `faq` | yes | List of `{ q, a }` (may be empty) |
 | `locales` | yes | Must include `en`; `hi` also needs `i18n.hi.tagline` and `i18n.hi.summary` |
-| `data_collected` | yes | SDK keys from `src/lib/sdks.ts`: `firebase-analytics`, `firebase-crashlytics`, `admob`, `google-ump`. Must match the Play Data safety form. `admob` and `firebase-analytics` require `google-ump` |
+| `data_collected` | yes | SDK keys from `src/lib/sdks.ts`: `firebase-analytics`, `firebase-crashlytics`, `admob`, `google-ump`. Must match the Play Data safety form. `admob` requires `google-ump`; so does `firebase-analytics` unless `consent: in_app` |
+| `consent` | no | `ump` (default): Google's consent form. `in_app`: the app asks everyone its own analytics question before collecting; then `firebase-analytics` does not need `google-ump`. Ads always need `google-ump` |
 | `on_device` | no | What stays on the phone (privacy policy) |
 | `permissions` | no | List of `{ name, reason }` (privacy policy) |
 | `terms_notes` | no | App-specific clauses added to the terms |

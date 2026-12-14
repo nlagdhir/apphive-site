@@ -67,6 +67,15 @@ describe('validateApp', () => {
     expect(errors(validateApp('demo.md', 'demo', app, ctx())).join()).toMatch(/google-ump/);
   });
 
+  it('lets analytics use the app\'s own consent question, but never ads', () => {
+    const analytics = { ...validApp(), data_collected: ['firebase-analytics'] };
+    expect(errors(validateApp('demo.md', 'demo', analytics, ctx())).join()).toMatch(/google-ump/);
+    expect(errors(validateApp('demo.md', 'demo', { ...analytics, consent: 'in_app' }, ctx()))).toEqual([]);
+    const ads = { ...validApp(), data_collected: ['admob'], consent: 'in_app' };
+    expect(errors(validateApp('demo.md', 'demo', ads, ctx())).join()).toMatch(/google-ump/);
+    expect(errors(validateApp('demo.md', 'demo', { ...validApp(), consent: 'popup' }, ctx())).join()).toMatch(/"consent"/);
+  });
+
   it('requires translated copy for each extra locale', () => {
     const app = { ...validApp(), locales: ['en', 'hi'] };
     expect(errors(validateApp('demo.md', 'demo', app, ctx())).join()).toMatch(/i18n\.hi/);

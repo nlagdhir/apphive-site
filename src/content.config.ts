@@ -37,6 +37,11 @@ const apps = defineCollection({
     locales: z.array(locale).min(1),
     /** Keys from src/lib/sdks.ts. Drives the privacy policy and must match the Play Data safety form. */
     data_collected: z.array(z.string()),
+    /**
+     * How analytics consent is asked. ump: Google's consent form (default; required for ads).
+     * in_app: the app asks everyone its own question before analytics starts (no google-ump needed for analytics).
+     */
+    consent: z.enum(['ump', 'in_app']).default('ump'),
     /** What the app keeps on the device only (privacy policy). */
     on_device: z.array(z.string()).default([]),
     /** Android permissions and why (privacy policy). */

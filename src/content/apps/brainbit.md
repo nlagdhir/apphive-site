@@ -1,6 +1,7 @@
 ---
 # Written by hand: Brainbit is built outside AppHive (repo ~/code/nilesh/brainbit).
 # Keep data_collected in step with the Play Data safety form (docs/store/play-forms.md there).
+# The launch build ships Firebase Analytics; ads are off (add admob + google-ump when they go on).
 name: Brainbit
 tagline: Daily brain games in 5 minutes a day
 summary: Brainbit is a 5-minute daily mind workout with 8 quick puzzle games for memory, focus, logic, maths and speed. No sign-up, and it works offline.
@@ -34,7 +35,9 @@ faq:
   - q: How do hints work?
     a: You get 3 hints per practice game and 2 per daily game. A hinted answer scores half points. The Expert challenge has no hints.
 locales: [en, hi]
-data_collected: []
+data_collected: [firebase-analytics]
+# Brainbit asks every player on first launch (Allow / No thanks) before analytics starts.
+consent: in_app
 on_device:
   - Your scores, streaks, levels, achievements and game history, saved in a local database on your phone.
   - Your settings, such as sound, language and the reminder time, and your player name if you add one.
@@ -47,7 +50,7 @@ permissions:
   - name: Vibration
     reason: Short taps of feedback during games. You can turn it off in Settings.
   - name: Internet
-    reason: Not needed to play. No game data is sent anywhere.
+    reason: Used only for anonymous usage statistics, and only if you allow them. All games work offline.
 terms_notes:
   - Brainbit is a game for fun. It does not measure intelligence and makes no claims about improving memory, health or school results.
 contact_email: nlagdhir@gmail.com

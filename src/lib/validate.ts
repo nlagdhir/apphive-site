@@ -190,7 +190,12 @@ export function validateApp(file: string, slug: string, data: Record<string, unk
         );
       }
       const keys = data.data_collected.map(String);
-      for (const needsConsent of ['admob', 'firebase-analytics']) {
+      if (data.consent !== undefined && data.consent !== 'ump' && data.consent !== 'in_app') {
+        error('"consent" must be "ump" or "in_app"');
+      }
+      // Ads always need Google's consent form; analytics may use the app's own question instead.
+      const consentSdkFor = data.consent === 'in_app' ? ['admob'] : ['admob', 'firebase-analytics'];
+      for (const needsConsent of consentSdkFor) {
         if (keys.includes(needsConsent) && !keys.includes('google-ump')) {
           error(`"data_collected" lists ${needsConsent} without google-ump (the consent SDK is required for ads and analytics)`);
         }
