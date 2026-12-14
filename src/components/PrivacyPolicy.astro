@@ -185,8 +185,11 @@ const email = d.contact_email;
   local data protection authority.
 </p>
 <p>
-  Because we do not know who you are, we may ask for an identifier shown in the app (you can find it in the app's Settings screen) so we can find and delete
-  the data Google holds for your installation. We reply within 30 days.
+  {
+    sendsData &&
+      "Because we do not know who you are, we may ask for an identifier shown in the app (you can find it in the app's Settings screen) so we can find and delete the data Google holds for your installation. "
+  }
+  We reply within 30 days.
 </p>
 
 <h2>Children</h2>
@@ -197,7 +200,7 @@ const email = d.contact_email;
 
 <h2>Security</h2>
 <p>
-  Your files never leave your phone. Data sent by the SDKs above is encrypted in transit. We have no servers of our own that store your data. If a breach affecting your
+  Your files never leave your phone. {sendsData && 'Data sent by the SDKs above is encrypted in transit. '}We have no servers of our own that store your data. If a breach affecting your
   personal data ever occurs, we will notify you and the authorities as the law requires.
 </p>
 
