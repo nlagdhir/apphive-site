@@ -141,6 +141,19 @@ export function validateApp(file: string, slug: string, data: Record<string, unk
       });
   }
 
+  // look and launch state
+  if (data.accent !== undefined && (typeof data.accent !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(data.accent))) {
+    error('"accent" must be a colour like #5b3df0');
+  }
+  if (data.og_image !== undefined) {
+    if (!isNonEmptyString(data.og_image) || !data.og_image.startsWith('/')) error('"og_image" must be an absolute path under public/');
+    else if (!/\.(png|jpe?g)$/i.test(data.og_image)) error('"og_image" must be a PNG or JPEG (social networks ignore SVG)');
+    else if (!ctx.publicFileExists(data.og_image)) error(`og_image "${data.og_image}" not found in public/`);
+  }
+  if (data.play_status !== undefined && data.play_status !== 'live' && data.play_status !== 'coming_soon') {
+    error('"play_status" must be "live" or "coming_soon"');
+  }
+
   // features and faq
   if (data.features !== undefined) {
     if (!Array.isArray(data.features) || data.features.length === 0) error('"features" must be a non-empty list');

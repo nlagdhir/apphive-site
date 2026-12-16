@@ -1,31 +1,35 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getPosts, isoDate } from '../../lib/content.ts';
+import PostCard from '../../components/PostCard.astro';
+import { siteConfig } from '../../../site.config.ts';
+import { getApps, getPosts } from '../../lib/content.ts';
 
 const posts = await getPosts();
+const appById = new Map((await getApps()).map((a) => [a.id, a]));
+const description = 'Short, practical guides for everyday phone tasks and quick brain-teaser breaks, in English and Hindi.';
 ---
 
-<Base title="Guides" description="Short how-to guides for everyday phone tasks." path="/blog/">
-  <h1>Guides</h1>
-  {
-    posts.length === 0 ? (
-      <p class="muted">No guides yet.</p>
-    ) : (
-      <ul class="cards">
-        {posts.map((post) => (
-          <li class="card">
-            <div>
-              <h3>
-                <a href={`/blog/${post.id}/`}>{post.data.title}</a> {post.data.draft && <span class="badge">Draft</span>}
-              </h3>
-              <p>{post.data.description}</p>
-              <p class="muted">
-                <time datetime={isoDate(post.data.published_at)}>{isoDate(post.data.published_at)}</time>
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+<Base title="Guides" description={description} path="/blog/" layout="full">
+  <section class="hero-band page-hero">
+    <div class="wrap">
+      <p class="eyebrow">{siteConfig.brand}</p>
+      <h1>Guides</h1>
+      <p class="lede">{description}</p>
+    </div>
+  </section>
+  <div class="wrap section">
+    {
+      posts.length === 0 ? (
+        <p class="muted">No guides yet.</p>
+      ) : (
+        <ul class="post-grid">
+          {posts.map((post) => (
+            <li>
+              <PostCard post={post} app={post.data.app ? appById.get(post.data.app) : undefined} />
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
 </Base>

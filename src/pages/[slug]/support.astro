@@ -22,7 +22,7 @@ const body = encodeURIComponent('What happened:\n\nPhone model:\nAndroid version
     Email <a href={`mailto:${d.contact_email}?subject=${subject}&body=${body}`}>{d.contact_email}</a>. We usually reply within two working days. Please include
     your phone model, Android version and the app version (Settings → About).
   </p>
-  <p>Found a bug or have an idea? You can also leave a review on <a href={d.play_url} rel="noopener">Google Play</a>; we read every one.</p>
+  {d.play_status === 'live' && <p>Found a bug or have an idea? You can also leave a review on <a href={d.play_url} rel="noopener">Google Play</a>; we read every one.</p>}
 
   {
     d.faq.length > 0 && (

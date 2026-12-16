@@ -41,6 +41,20 @@ describe('validateApp', () => {
     }
   });
 
+  it('accepts the optional look and launch fields', () => {
+    const app = { ...validApp(), accent: '#5b3df0', og_image: '/apps/demo/feature.png', play_status: 'coming_soon' };
+    expect(errors(validateApp('demo.md', 'demo', app, ctx()))).toEqual([]);
+  });
+
+  it('rejects a bad accent, an SVG or missing og_image, and an unknown play_status', () => {
+    const msgs = errors(validateApp('demo.md', 'demo', { ...validApp(), accent: 'purple', og_image: '/apps/demo/og.svg', play_status: 'beta' }, ctx())).join();
+    expect(msgs).toMatch(/"accent" must be a colour/);
+    expect(msgs).toMatch(/must be a PNG or JPEG/);
+    expect(msgs).toMatch(/"play_status" must be/);
+    const missing = errors(validateApp('demo.md', 'demo', { ...validApp(), og_image: '/apps/demo/og.png' }, ctx({ publicFileExists: (f) => f !== '/apps/demo/og.png' })));
+    expect(missing.join()).toMatch(/og_image "\/apps\/demo\/og.png" not found/);
+  });
+
   it('rejects a play_url that is not a Play details link', () => {
     const app = { ...validApp(), play_url: 'https://example.com/demo' };
     expect(errors(validateApp('demo.md', 'demo', app, ctx())).join()).toMatch(/play_url" must look like/);

@@ -1,0 +1,28 @@
+---
+import { type App, type Post, isoDate } from '../lib/content.ts';
+import { displayDate, t } from '../lib/i18n.ts';
+import { plainText, readingMinutes } from '../lib/reading.ts';
+
+interface Props {
+  post: Post;
+  /** The related app, if any, shown as a chip. */
+  app?: App;
+}
+
+const { post, app } = Astro.props;
+const d = post.data;
+const lang = d.locale;
+---
+
+<article class="post-card" lang={lang}>
+  <ul class="chips" aria-label="Tags">
+    <li class="chip">{t(lang, 'languageName')}</li>
+    {app && <li class="chip chip-app">{app.data.name}</li>}
+    {d.draft && <li class="badge">Draft</li>}
+  </ul>
+  <h3><a href={`/blog/${post.id}/`}>{d.title}</a></h3>
+  <p>{plainText(d.description)}</p>
+  <p class="meta">
+    <time datetime={isoDate(d.published_at)}>{displayDate(d.published_at, lang)}</time> · {readingMinutes(post.body ?? '')} {t(lang, 'minRead')}
+  </p>
+</article>

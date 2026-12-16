@@ -9,6 +9,10 @@ category: GameApplication
 play_url: https://play.google.com/store/apps/details?id=com.nileshapps.brainbit
 package_name: com.nileshapps.brainbit
 icon: /apps/brainbit/icon.svg
+accent: '#5b3df0'
+og_image: /apps/brainbit/feature-graphic.png
+# Closed testing until production launch: switch to live then (the blog posts say "coming soon" too).
+play_status: coming_soon
 screenshots:
   - src: /apps/brainbit/screenshot-1.png
     alt: Home screen with today's daily challenge, brain points and daily missions

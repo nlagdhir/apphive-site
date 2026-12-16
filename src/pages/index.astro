@@ -1,68 +1,106 @@
 ---
 import Base from '../layouts/Base.astro';
+import PlayButton from '../components/PlayButton.astro';
+import PhoneShot from '../components/PhoneShot.astro';
+import PostCard from '../components/PostCard.astro';
 import { siteConfig } from '../../site.config.ts';
 import { appPaths, getApps, getPosts } from '../lib/content.ts';
 import { organizationJsonLd } from '../lib/seo.ts';
 
 const apps = await getApps();
-const posts = (await getPosts()).slice(0, 5);
+const allPosts = await getPosts();
+const posts = allPosts.slice(0, 3);
+const appById = new Map(apps.map((a) => [a.id, a]));
 const description = `Small, offline-first Android apps by ${siteConfig.brand}. Your files stay on your phone.`;
+const languageNames: Record<string, string> = { en: 'English', hi: 'हिन्दी' };
 ---
 
-<Base title={siteConfig.brand} description={description} path="/" jsonLd={[organizationJsonLd()]}>
-  <h1>{siteConfig.brand}</h1>
-  <p>{description}</p>
+<Base title={siteConfig.brand} description={description} path="/" jsonLd={[organizationJsonLd()]} layout="full">
+  <section class="hero-band home-hero">
+    <div class="wrap">
+      <p class="eyebrow">{siteConfig.brand}</p>
+      <h1>Small apps that <span>respect your phone</span>.</h1>
+      <p class="lede">{description} No sign-up, no clutter, and they work even when your data runs out.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#apps">See the apps</a>
+        <a class="btn btn-ghost" href="/blog/">Read the guides</a>
+      </div>
+    </div>
+  </section>
 
-  <h2 id="apps">Apps</h2>
-  {
-    apps.length === 0 ? (
-      <p class="muted">No apps are published yet.</p>
-    ) : (
-      <ul class="cards">
-        {apps.map((app) => {
-          const paths = appPaths(app.id);
-          return (
-            <li class="card">
-              <img src={app.data.icon} alt="" width="56" height="56" />
-              <div>
-                <h3>
-                  <a href={paths.home}>{app.data.name}</a> {app.data.draft && <span class="badge">Draft</span>}
-                </h3>
-                <p>{app.data.tagline}</p>
-                <ul class="app-links">
-                  <li>
-                    <a href={app.data.play_url} rel="noopener">Google Play</a>
-                  </li>
-                  <li>
-                    <a href={paths.privacy}>Privacy</a>
-                  </li>
-                  <li>
-                    <a href={paths.terms}>Terms</a>
-                  </li>
-                  <li>
-                    <a href={paths.support}>Support</a>
-                  </li>
-                </ul>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    )
-  }
+  <section class="section" id="apps" aria-labelledby="apps-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Apps</p>
+          <h2 id="apps-title">What we make</h2>
+        </div>
+      </div>
+      {
+        apps.length === 0 ? (
+          <p class="muted">No apps are published yet.</p>
+        ) : (
+          apps.map((app) => {
+            const d = app.data;
+            const shot = d.screenshots[0];
+            return (
+              <article class="showcase" style={d.accent ? `--accent: ${d.accent}` : undefined}>
+                <div class="showcase-copy">
+                  <div class="app-title">
+                    <img src={d.icon} alt="" width="64" height="64" />
+                    <div>
+                      <h3>
+                        <a href={appPaths(app.id).home}>{d.name}</a> {d.draft && <span class="badge">Draft</span>}
+                      </h3>
+                      <p>{d.tagline}</p>
+                    </div>
+                  </div>
+                  <p>{d.summary}</p>
+                  <ul class="chips" aria-label="Languages">
+                    {d.locales.map((l) => (
+                      <li class="chip">{languageNames[l] ?? l}</li>
+                    ))}
+                  </ul>
+                  <div class="actions">
+                    <PlayButton app={app} />
+                    <a class="btn btn-ghost" href={appPaths(app.id).home}>
+                      Learn more
+                    </a>
+                  </div>
+                </div>
+                {shot && (
+                  <div class="showcase-media">
+                    <PhoneShot src={shot.src} alt={shot.alt} eager />
+                  </div>
+                )}
+              </article>
+            );
+          })
+        )
+      }
+    </div>
+  </section>
 
   {
     posts.length > 0 && (
-      <>
-        <h2>Guides</h2>
-        <ul>
-          {posts.map((post) => (
-            <li>
-              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-            </li>
-          ))}
-        </ul>
-      </>
+      <section class="section" aria-labelledby="guides-title">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Guides</p>
+              <h2 id="guides-title">Latest guides</h2>
+            </div>
+            {allPosts.length > posts.length && <a href="/blog/">All guides →</a>}
+          </div>
+          <ul class="post-grid">
+            {posts.map((post) => (
+              <li>
+                <PostCard post={post} app={post.data.app ? appById.get(post.data.app) : undefined} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     )
   }
 </Base>

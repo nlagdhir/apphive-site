@@ -1,53 +1,116 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import PlayButton from '../../components/PlayButton.astro';
+import PostCard from '../../components/PostCard.astro';
 import { siteConfig } from '../../../site.config.ts';
 import { type Post, appPaths, getApps, getPosts, isoDate } from '../../lib/content.ts';
+import { displayDate, t } from '../../lib/i18n.ts';
+import { plainText, readingMinutes } from '../../lib/reading.ts';
 import { absoluteUrl } from '../../lib/seo.ts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, all: posts } }));
 }
 
-const { post } = Astro.props as { post: Post };
+const { post, all } = Astro.props as { post: Post; all: Post[] };
+const d = post.data;
+const lang = d.locale;
 const { Content } = await render(post);
-const app = post.data.app ? (await getApps()).find((a) => a.id === post.data.app) : undefined;
+const apps = await getApps();
+const app = d.app ? apps.find((a) => a.id === d.app) : undefined;
 const path = `/blog/${post.id}/`;
+const description = plainText(d.description);
+
+// Same app and language first, then the newest of the rest.
+const score = (p: Post) => Number(p.data.app === d.app && !!d.app) * 2 + Number(p.data.locale === lang);
+const more = all
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => score(b) - score(a))
+  .slice(0, 3);
+const appById = new Map(apps.map((a) => [a.id, a]));
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: post.data.title,
-  description: post.data.description,
-  datePublished: isoDate(post.data.published_at),
-  dateModified: isoDate(post.data.updated_at ?? post.data.published_at),
-  inLanguage: post.data.locale,
+  headline: d.title,
+  description,
+  datePublished: isoDate(d.published_at),
+  dateModified: isoDate(d.updated_at ?? d.published_at),
+  inLanguage: lang,
   mainEntityOfPage: absoluteUrl(path),
   author: { '@type': 'Organization', name: siteConfig.brand, url: absoluteUrl('/') },
 };
 ---
 
-<Base title={post.data.title} description={post.data.description} path={path} lang={post.data.locale} ogType="article" jsonLd={[jsonLd]} noindex={post.data.draft}>
-  <article class="prose">
-    {post.data.draft && <p class="badge">Draft, not published</p>}
-    <h1>{post.data.title}</h1>
-    <p class="muted"><time datetime={isoDate(post.data.published_at)}>{isoDate(post.data.published_at)}</time></p>
-    <Content />
-  </article>
+<Base
+  title={d.title}
+  description={description}
+  path={path}
+  lang={lang}
+  ogType="article"
+  ogImage={app?.data.og_image}
+  jsonLd={[jsonLd]}
+  noindex={d.draft}
+  layout="full"
+  accent={app?.data.accent}
+>
+  <div class="wrap-prose">
+    <header class="article-head">
+      <p class="breadcrumb"><a href="/blog/">{t(lang, 'blog')}</a> / {app ? <a href={appPaths(app.id).home}>{app.data.name}</a> : siteConfig.brand}</p>
+      {d.draft && <p class="badge">Draft, not published</p>}
+      <h1>{d.title}</h1>
+      <p class="article-meta">
+        <span><time datetime={isoDate(d.published_at)}>{displayDate(d.published_at, lang)}</time></span>
+        <span>{readingMinutes(post.body ?? '')} {t(lang, 'minRead')}</span>
+        <span>{t(lang, 'languageName')}</span>
+      </p>
+    </header>
+
+    <article class="prose">
+      <Content />
+    </article>
+
+    {
+      app && (
+        <aside class="app-card" aria-label={app.data.name} lang="en">
+          <div class="app-title">
+            <img src={app.data.icon} alt="" width="64" height="64" />
+            <div>
+              <h2>
+                <a href={appPaths(app.id).home}>{app.data.name}</a>
+              </h2>
+              <p>{app.data.tagline}</p>
+            </div>
+          </div>
+          <p>{app.data.summary}</p>
+          <div class="actions">
+            <PlayButton app={app} />
+            <a class="btn btn-ghost" href={appPaths(app.id).home}>
+              {t('en', 'learnMore')}
+            </a>
+          </div>
+        </aside>
+      )
+    }
+  </div>
+
   {
-    app && (
-      <aside class="card">
-        <img src={app.data.icon} alt="" width="56" height="56" />
-        <div>
-          <h3>
-            <a href={appPaths(app.id).home}>{app.data.name}</a>
-          </h3>
-          <p>{app.data.tagline}</p>
-          <a href={app.data.play_url} rel="noopener">
-            Get it on Google Play
-          </a>
+    more.length > 0 && (
+      <section class="wrap section" aria-labelledby="more-title">
+        <div class="section-head">
+          <h2 id="more-title">{t(lang, 'moreGuides')}</h2>
+          <a href="/blog/">{t(lang, 'allGuides')} →</a>
         </div>
-      </aside>
+        <ul class="post-grid">
+          {more.map((p) => (
+            <li>
+              <PostCard post={p} app={p.data.app ? appById.get(p.data.app) : undefined} />
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
 </Base>

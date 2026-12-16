@@ -3,7 +3,7 @@ import '../styles/global.css';
 import { siteConfig } from '../../site.config.ts';
 import { type Locale, ogLocale, t } from '../lib/i18n.ts';
 import { absoluteUrl, jsonLdScript } from '../lib/seo.ts';
-import { showDrafts } from '../lib/content.ts';
+import { appPaths, getApps, showDrafts } from '../lib/content.ts';
 
 interface Props {
   title: string;
@@ -18,22 +18,33 @@ interface Props {
   jsonLd?: unknown[];
   /** Draft content: keep it out of search engines even on preview deploys. */
   noindex?: boolean;
+  /**
+   * page: a padded reading column (legal, support, 404).
+   * full: the page lays out its own full-width sections (home, app, guides).
+   */
+  layout?: 'page' | 'full';
+  /** An app's brand colour (#rrggbb); recolours buttons, links and backgrounds. */
+  accent?: string;
 }
 
-const { title, description, path, lang = 'en', alternates = [], ogImage, ogType = 'website', jsonLd = [], noindex = false } = Astro.props;
+const { title, description, path, lang = 'en', alternates = [], ogImage, ogType = 'website', jsonLd = [], noindex = false, layout = 'page', accent } = Astro.props;
 const canonical = absoluteUrl(path);
 const fullTitle = title === siteConfig.brand ? title : `${title} | ${siteConfig.brand}`;
 const image = ogImage ? absoluteUrl(ogImage) : undefined;
 const year = new Date().getFullYear();
 const robots = noindex || showDrafts ? 'noindex, nofollow' : 'index, follow';
+const current = Astro.url.pathname;
+const section = current.startsWith('/blog') ? 'blog' : current === '/' ? 'home' : 'apps';
+const apps = await getApps();
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} style={accent ? `--accent: ${accent}` : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content={accent ?? '#5b3df0'} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
@@ -49,28 +60,64 @@ const robots = noindex || showDrafts ? 'noindex, nofollow' : 'index, follow';
     <meta property="og:type" content={ogType} />
     <meta property="og:locale" content={ogLocale[lang]} />
     {image && <meta property="og:image" content={image} />}
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content={image && !image.endsWith('.svg') ? 'summary_large_image' : 'summary'} />
     {jsonLd.map((data) => <script type="application/ld+json" set:html={jsonLdScript(data)} />)}
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">{siteConfig.brand}</a>
-        <nav aria-label="Site">
-          <a href="/#apps">{t(lang, 'apps')}</a>
-          <a href="/blog/">{t(lang, 'blog')}</a>
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          {siteConfig.brand}
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          <a href="/#apps" aria-current={section === 'apps' ? 'page' : undefined}>{t(lang, 'apps')}</a>
+          <a href="/blog/" aria-current={section === 'blog' ? 'page' : undefined}>{t(lang, 'blog')}</a>
           <a href={`mailto:${siteConfig.contactEmail}`}>{t(lang, 'contact')}</a>
         </nav>
       </div>
     </header>
-    <main id="main" class="wrap">
+    <main id="main" class:list={{ 'wrap-prose page': layout === 'page' }}>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <slot name="footer" />
-        <p>&copy; {year} {siteConfig.brand}. <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>
+        <div class="footer-app-links"><slot name="footer" /></div>
+        <div class="footer-grid">
+          <div class="footer-about">
+            <a class="brand" href="/">
+              <img src="/favicon.svg" alt="" width="32" height="32" />
+              {siteConfig.brand}
+            </a>
+            <p>Small, offline-first Android apps made in India. Your data stays on your phone.</p>
+          </div>
+          <div>
+            <h2>{t(lang, 'apps')}</h2>
+            <ul>
+              {
+                apps.map((app) => (
+                  <li>
+                    <a href={appPaths(app.id).home}>{app.data.name}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h2>{t(lang, 'blog')}</h2>
+            <ul>
+              <li><a href="/blog/">{t(lang, 'allGuides')}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>{t(lang, 'contact')}</h2>
+            <ul>
+              <li><a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer-bottom">&copy; {year} {siteConfig.brand}. Google Play is a trademark of Google LLC.</p>
       </div>
     </footer>
   </body>

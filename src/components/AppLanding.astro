@@ -2,8 +2,11 @@
 import { render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import AppLinks from './AppLinks.astro';
-import { type App, appPaths, isoDate } from '../lib/content.ts';
-import { type Locale, t } from '../lib/i18n.ts';
+import PlayButton from './PlayButton.astro';
+import PhoneShot from './PhoneShot.astro';
+import PostCard from './PostCard.astro';
+import { type App, appPaths, getPosts, isoDate } from '../lib/content.ts';
+import { type Locale, displayDate, t } from '../lib/i18n.ts';
 import { absoluteUrl, softwareApplicationJsonLd } from '../lib/seo.ts';
 
 interface Props {
@@ -26,6 +29,13 @@ const localePath = (l: Locale) => (l === 'en' ? enPath : `/${l}/${app.id}/`);
 const path = localePath(lang);
 const alternates = d.locales.map((l) => ({ lang: l, path: localePath(l) }));
 const other = d.locales.find((l) => l !== lang);
+const [heroShot, ...moreShots] = d.screenshots;
+
+// Guides about this app, in this page's language first.
+const guides = (await getPosts())
+  .filter((p) => p.data.app === app.id)
+  .sort((a, b) => Number(b.data.locale === lang) - Number(a.data.locale === lang))
+  .slice(0, 3);
 
 const jsonLd = softwareApplicationJsonLd({
   name,
@@ -38,75 +48,127 @@ const jsonLd = softwareApplicationJsonLd({
   locales: d.locales,
   updatedAt: d.updated_at,
 });
-const playHref = lang === 'en' ? d.play_url : `${d.play_url}&hl=${lang}`;
 ---
 
-<Base title={`${name}: ${tagline}`} description={summary} path={path} lang={lang} alternates={alternates} ogImage={d.icon} jsonLd={[jsonLd]} noindex={d.draft}>
-  {d.draft && <p class="badge">Draft, not published</p>}
-  <div class="hero">
-    <img src={d.icon} alt="" width="72" height="72" />
-    <div>
-      <h1>{name}</h1>
-      <p>{tagline}</p>
-    </div>
-  </div>
-
-  <p>{summary}</p>
-  <a class="play" href={playHref} rel="noopener">{t(lang, 'getOnPlay')}</a>
-  {other && <p><a href={localePath(other)} hreflang={other} lang={other}>{t(lang, 'otherLanguage')}</a></p>}
-
-  <h2>{t(lang, 'features')}</h2>
-  <ul class="features">
-    {
-      features.map((f) => (
-        <li>
-          <h3>{f.title}</h3>
-          <p>{f.description}</p>
-        </li>
-      ))
-    }
-  </ul>
-
-  {
-    d.screenshots.length > 0 && (
-      <>
-        <h2>{t(lang, 'screenshots')}</h2>
-        <ul class="shots">
-          {d.screenshots.map((s) => (
-            <li>
-              <img src={s.src} alt={s.alt} width="180" height="360" loading="lazy" decoding="async" />
-            </li>
-          ))}
-        </ul>
-      </>
-    )
-  }
-
-  {
-    lang === 'en' && (
-      <div class="prose">
-        <Content />
+<Base
+  title={`${name}: ${tagline}`}
+  description={summary}
+  path={path}
+  lang={lang}
+  alternates={alternates}
+  ogImage={d.og_image ?? d.icon}
+  jsonLd={[jsonLd]}
+  noindex={d.draft}
+  layout="full"
+  accent={d.accent}
+>
+  <section class="hero-band">
+    <div class="wrap app-hero">
+      <div>
+        {d.draft && <p class="badge">Draft, not published</p>}
+        <div class="app-title">
+          <img src={d.icon} alt="" width="84" height="84" />
+          <div>
+            <h1>{name}</h1>
+            <p>{tagline}</p>
+          </div>
+        </div>
+        <p class="lede">{summary}</p>
+        <div class="actions">
+          <PlayButton app={app} lang={lang} />
+          {
+            other && (
+              <a class="btn btn-ghost" href={localePath(other)} hreflang={other} lang={other}>
+                {t(lang, 'otherLanguage')}
+              </a>
+            )
+          }
+        </div>
       </div>
-    )
-  }
+      {heroShot && <div class="showcase-media"><PhoneShot src={heroShot.src} alt={heroShot.alt} large eager /></div>}
+    </div>
+  </section>
 
-  {
-    faq.length > 0 && (
-      <>
-        <h2>{t(lang, 'faq')}</h2>
-        {faq.map((item) => (
-          <details>
-            <summary>{item.q}</summary>
-            <p>{item.a}</p>
-          </details>
-        ))}
-      </>
-    )
-  }
+  <div class="wrap">
+    <section class="section" aria-labelledby="features-title">
+      <h2 id="features-title">{t(lang, 'features')}</h2>
+      <ul class="feature-grid">
+        {
+          features.map((f) => (
+            <li>
+              <h3>{f.title}</h3>
+              <p>{f.description}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
 
-  <p class="muted">
-    {t(lang, 'lastUpdated')}: <time datetime={isoDate(d.updated_at)}>{isoDate(d.updated_at)}</time>
-    {lang !== 'en' && <> · {t(lang, 'legalInEnglish')}</>}
-  </p>
+    {
+      moreShots.length > 0 && (
+        <section class="section" aria-labelledby="shots-title">
+          <h2 id="shots-title">{t(lang, 'screenshots')}</h2>
+          <ul class="shots">
+            {d.screenshots.map((s) => (
+              <li>
+                <PhoneShot src={s.src} alt={s.alt} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      lang === 'en' && (
+        <section class="section long-copy prose">
+          <Content />
+        </section>
+      )
+    }
+
+    {
+      guides.length > 0 && (
+        <section class="section" aria-labelledby="guides-title">
+          <div class="section-head">
+            <h2 id="guides-title">{t(lang, 'relatedGuides')}</h2>
+            <a href="/blog/">{t(lang, 'allGuides')} →</a>
+          </div>
+          <ul class="post-grid">
+            {guides.map((post) => (
+              <li>
+                <PostCard post={post} app={app} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      faq.length > 0 && (
+        <section class="section faq" aria-labelledby="faq-title">
+          <h2 id="faq-title">{t(lang, 'faq')}</h2>
+          {faq.map((item) => (
+            <details>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </section>
+      )
+    }
+
+    <section class="cta-band" aria-labelledby="cta-title">
+      <h2 id="cta-title">{t(lang, 'tryApp')}</h2>
+      <p>{tagline}</p>
+      <div class="actions"><PlayButton app={app} lang={lang} /></div>
+    </section>
+
+    <p class="muted page-meta">
+      {t(lang, 'lastUpdated')}: <time datetime={isoDate(d.updated_at)}>{displayDate(d.updated_at, lang)}</time>
+      {lang !== 'en' && <> · {t(lang, 'legalInEnglish')}</>}
+    </p>
+  </div>
   <Fragment slot="footer"><AppLinks app={app} lang={lang} /></Fragment>
 </Base>

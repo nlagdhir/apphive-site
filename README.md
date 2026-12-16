@@ -73,7 +73,10 @@ src/lib/sdks.ts                     what each SDK collects (drives the privacy p
 | `play_url` | yes | `https://play.google.com/store/apps/details?id=<package_name>` |
 | `package_name` | yes | Android application id; must match `play_url` |
 | `icon` | yes | Path under `public/`, e.g. `/apps/<slug>/icon.png` (512×512) |
-| `screenshots` | no | List of `{ src, alt }` under `public/` |
+| `accent` | no | Brand colour `#rrggbb` for the app's pages (buttons use white text on it) |
+| `og_image` | no | PNG/JPEG under `public/` for link previews (WhatsApp, Instagram, X); Play's 1024×500 feature graphic works |
+| `play_status` | no | `live` (default) or `coming_soon` while the app is not public on Play: pages show "Coming soon" instead of a dead link |
+| `screenshots` | no | List of `{ src, alt }` under `public/`, 1080×1920 portrait |
 | `features` | yes | List of `{ title, description }` |
 | `faq` | yes | List of `{ q, a }` (may be empty) |
 | `locales` | yes | Must include `en`; `hi` also needs `i18n.hi.tagline` and `i18n.hi.summary` |

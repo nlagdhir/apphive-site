@@ -31,6 +31,12 @@ const apps = defineCollection({
     play_url: z.url(),
     package_name: z.string().regex(/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/),
     icon: z.string().startsWith('/'),
+    /** Brand colour for the app's pages, #rrggbb. Buttons need white text to read on it. */
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    /** Social preview image (1200×630 or Play's 1024×500 feature graphic), PNG or JPEG under public/. */
+    og_image: z.string().startsWith('/').optional(),
+    /** coming_soon: not public on Play yet (closed testing); pages show a label instead of a dead link. */
+    play_status: z.enum(['live', 'coming_soon']).default('live'),
     screenshots: z.array(z.object({ src: z.string().startsWith('/'), alt: z.string().min(1) })).default([]),
     features: z.array(feature).min(1),
     faq: z.array(faqItem).default([]),

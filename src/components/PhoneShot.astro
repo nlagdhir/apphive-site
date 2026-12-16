@@ -1,0 +1,15 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  large?: boolean;
+  /** Above the fold: load at once instead of lazily. */
+  eager?: boolean;
+}
+
+const { src, alt, large = false, eager = false } = Astro.props;
+---
+
+<figure class:list={['phone', { 'phone-lg': large }]}>
+  <img src={src} alt={alt} width="1080" height="1920" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</figure>
